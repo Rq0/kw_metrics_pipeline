@@ -1,0 +1,35 @@
+import pika
+import json
+import time
+import random
+from datetime import datetime, timezone
+
+RABBITMQ_HOST = 'rabbitmq'
+QUEUE_NAME = 'power_meter'
+
+
+def main():
+    connection = pika.BlockingConnection(
+        pika.ConnectionParameters(host=RABBITMQ_HOST)
+    )
+    channel = connection.channel()
+    channel.queue_declare(queue=QUEUE_NAME)
+
+    while True:
+        consumption = round(random.uniform(0.0, 10.0), 2)
+        event_time = datetime.now(timezone.utc)
+        message = {
+            "timestamp": event_time.timestamp(),
+            "consumption_kw": consumption
+        }
+        channel.basic_publish(
+            exchange='',
+            routing_key=QUEUE_NAME,
+            body=json.dumps(message)
+        )
+        print(f"Sent: {message}")
+        time.sleep(2)
+
+
+if __name__ == '__main__':
+    main()
