@@ -12,3 +12,10 @@ services:
     build: ./meter
     depends_on:
       - rabbitmq
+    restart: always
+
+  pv_simulator:
+    build: ./pv_simulator
+    depends_on:
+      - rabbitmq
+    restart: always

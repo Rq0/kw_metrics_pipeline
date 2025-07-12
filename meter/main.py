@@ -27,7 +27,7 @@ def main():
             routing_key=QUEUE_NAME,
             body=json.dumps(message)
         )
-        print(f"Sent: {message}")
+        print(f"Sent: {message}", flush=True)
         time.sleep(2)
 
 
