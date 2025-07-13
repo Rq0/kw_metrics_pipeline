@@ -12,8 +12,8 @@ async def main():
     queue = await channel.declare_queue(name=QUEUE_NAME)
 
     async with queue.iterator() as queue_iter:
-        async for message in queue_iter:
-            async with message.process():
+        async for message in queue_iter:  # type: aio_pika.IncomingMessage
+            async with message.process(requeue=True):
                 print(f"Received: {message.body}", flush=True)
 
 
