@@ -13,9 +13,17 @@ services:
     depends_on:
       - rabbitmq
     restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      QUEUE_NAME: power_meter
 
   pv_simulator:
     build: ./pv_simulator
     depends_on:
       - rabbitmq
     restart: always
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq
+      QUEUE_NAME: power_meter
+    volumes:
+      - ./logs:/app/logs

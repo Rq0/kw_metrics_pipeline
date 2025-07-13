@@ -1,11 +1,13 @@
+import os
+
 import pika
 import json
 import time
 import random
 from datetime import datetime, timezone
 
-RABBITMQ_HOST = 'rabbitmq'
-QUEUE_NAME = 'power_meter'
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
+QUEUE_NAME = os.getenv("QUEUE_NAME")
 
 
 def main():
