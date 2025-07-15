@@ -2,6 +2,8 @@ import math
 from datetime import datetime
 import random
 
+__all__ = ("PhotovoltaicSimulator",)
+
 
 class NoiseGenerator:
     cached_noise_time = 0
@@ -13,12 +15,9 @@ class NoiseGenerator:
     def get(cls, t: float) -> float:
         if not (cls._start < t < cls._end):
             cls.cached_noise = 0
-        elif (t - cls.cached_noise_time) > (10 / 60):
+        elif (t - cls.cached_noise_time) > (5 / 60):
             cls.cached_noise_time = t
-            cls.cached_noise = random.uniform(-0.04, 0.04)
-        else:
-            progress = (t - cls.cached_noise_time) / (5 / 60)
-            return (1 - progress) * cls.cached_noise
+            cls.cached_noise = random.uniform(-0.1, 0.1)
         return cls.cached_noise
 
 
@@ -47,34 +46,3 @@ class PhotovoltaicSimulator:
         noise = NoiseGenerator.get(t)
         offset = y_delta - 0.1 * ((t - cls.sunrise_end) / day_length)
         return round((cls.max_power_kw - y_delta) * base + noise + offset, cls.round_digits)
-
-    @classmethod
-    def _render_example(cls):
-        import matplotlib.pyplot as plt
-        from datetime import datetime, timedelta
-        import matplotlib.dates as mdates
-
-        points = []
-        start = datetime(2025, 7, 12, 0, 0)
-        for i in range(12 * 60):
-            t = start + timedelta(minutes=i * 2)
-            p = cls.get_pv_value_kw(t)
-            points.append((t, p))
-
-        times = [t for t, _ in points]
-        powers = [p for _, p in points]
-
-        plt.figure(figsize=(12, 4))
-        plt.plot(times, powers)
-
-        plt.title("Simulated PV Power Curve")
-        plt.ylabel("kW")
-        plt.grid(True)
-
-        plt.gcf().autofmt_xdate()
-        plt.gca().xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
-        plt.gca().xaxis.set_major_locator(mdates.HourLocator(interval=1))
-
-        plt.tight_layout()
-        plt.show()
-

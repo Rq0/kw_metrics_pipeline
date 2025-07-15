@@ -21,7 +21,8 @@ def main():
         consumption = round(random.uniform(0.0, 10.0), 2)
         event_time = datetime.now(timezone.utc)
         message = {
-            "timestamp": event_time.timestamp(),
+            "timestamp": event_time.isoformat(),
+            "timestamp_unix": int(event_time.timestamp() * 1000),
             "consumption_kw": consumption
         }
         channel.basic_publish(

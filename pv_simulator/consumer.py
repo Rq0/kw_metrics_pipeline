@@ -6,7 +6,8 @@ import aio_pika
 
 from logging_config import get_logger
 
-logger = get_logger()
+service_logger = get_logger("service")
+event_logger = get_logger("event")
 
 
 @dataclass
@@ -27,25 +28,29 @@ class Consumer:
                         break
         finally:
             await connection.close()
-            logger.info("Connection closed")
-
+            now = datetime.now(timezone.utc)
+            service_logger.info(
+                json.dumps({
+                    "message": "Connection closed",
+                    "timestamp": now.isoformat(),
+                    "timestamp_unix": int(now.timestamp() * 1000)
+                })
+            )
 
     def process_message(self, message: aio_pika.IncomingMessage):
         try:
             event_data = json.loads(message.body.decode())
-            pv_kw = self.get_pv_value_kw(
-                event_datetime=datetime.fromtimestamp(event_data["timestamp"])
-            )
-            consumption_kw = event_data["consumption_kw"]
+            event_datetime = datetime.fromtimestamp(event_data["timestamp_unix"] / 1000, tz=timezone.utc)
+            pv_kw = self.get_pv_value_kw(event_datetime=event_datetime)
             log_entry = {
                 **event_data,
                 "pv_kw": pv_kw,
-                "net_kw": pv_kw - consumption_kw
+                "net_kw": pv_kw - event_data["consumption_kw"]
             }
-            logger.info(json.dumps(log_entry))
+            event_logger.info(json.dumps(log_entry))
         except Exception as e:
             import traceback
-            logger.error(json.dumps({
+            service_logger.error(json.dumps({
                 "level": "ERROR",
                 "event": "handle_message",
                 "error": f"{type(e).__name__}: {e}",
