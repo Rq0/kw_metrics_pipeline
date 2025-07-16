@@ -10,12 +10,13 @@ class NoiseGenerator:
     cached_noise = 0
     _start = 12
     _end = 17
+    _t_five_minutes = 5 / 60
 
     @classmethod
     def get(cls, t: float) -> float:
         if not (cls._start < t < cls._end):
             cls.cached_noise = 0
-        elif (t - cls.cached_noise_time) > (5 / 60):
+        elif (t - cls.cached_noise_time) > cls._t_five_minutes:
             cls.cached_noise_time = t
             cls.cached_noise = random.uniform(-0.1, 0.1)
         return cls.cached_noise

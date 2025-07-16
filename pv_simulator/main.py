@@ -8,7 +8,7 @@ from consumer import Consumer
 from logging_config import get_logger
 from simulator import PhotovoltaicSimulator
 
-service_logger = get_logger("service")
+service_logger = get_logger("service", to_stdout=True)
 
 RABBITMQ_URL = os.getenv("RABBITMQ_URL")
 QUEUE_NAME = os.getenv("QUEUE_NAME")

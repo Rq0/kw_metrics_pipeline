@@ -6,7 +6,7 @@ import aio_pika
 
 from logging_config import get_logger
 
-service_logger = get_logger("service")
+service_logger = get_logger("service", to_stdout=True)
 event_logger = get_logger("event")
 
 

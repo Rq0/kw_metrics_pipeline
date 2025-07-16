@@ -1,3 +1,4 @@
+import logging
 import os
 
 import pika
@@ -8,6 +9,13 @@ from datetime import datetime, timezone
 
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
 QUEUE_NAME = os.getenv("QUEUE_NAME")
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter('%(message)s'))
+logger.addHandler(handler)
+logger.propagate = False
 
 
 def main():
@@ -30,7 +38,7 @@ def main():
             routing_key=QUEUE_NAME,
             body=json.dumps(message)
         )
-        print(f"Sent: {message}", flush=True)
+        logger.info(f"Sent: {message}")
         time.sleep(2)
 
 

@@ -1,2 +1,3 @@
 asyncio
 aio-pika
+pytest
